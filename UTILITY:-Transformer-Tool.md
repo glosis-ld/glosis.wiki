@@ -18,6 +18,8 @@ The former requires referencing the RDF file that will be exported to the CSV.  
 
 The RDF into the CSV transformer can automatically recognize two supported modules: code-list and procedures. It uses the rdflib to load the module (TURTLE file) into a graph. First, it iterates through it to capture all Classes/Procedures and their corresponding instances with the help of regular expressions. Then it collects details from associated triples from each of them.  Finally, all acquired pieces of information are arranged into the table and saved as a CSV file using Pandas. The CSV file has a fixed number of columns that are sufficient and compatible with the backward transformation.
 
+`python transform_to_csv.py [path to rdf file]`
+
 **CSV -> RDF**
 
 CSV into RDF transformer tool starts with generating initial RDF representation from the CSV file using the pytarql against provided SPARQL query. The transformer is equipped with two pre-prepared SPARQL files, one for each of the two modules.  Unlike the previous transformation, this one requires some amount of post-processing.
@@ -29,3 +31,5 @@ Finally, the post-processing will end with ordering classes to maintain the orde
 2. _skos:ConceptScheme_
 3. _owl:Class_
 4. _skos:Concept_
+
+`python transform_to_rdf.py [path to input csv] [path to SPARQL query file] [output filename] [version]`
