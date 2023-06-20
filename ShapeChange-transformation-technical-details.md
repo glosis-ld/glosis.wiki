@@ -3,7 +3,7 @@ This section provides a technical extension to what our paper described in secti
 
 # ShapeChange config
 
-The primary mechanism for providing arguments to ShapeChange is the configuration file. Through this, one can specify how elements from the source model are transformed into the target one. A configuration file itself is an XML (Extensible Markup Language) file, where the root element _<ShapeChangeConfiguration>_ wraps five core elements: _<input>_, _<targets>_, _<log>_, _<dialog>_ and _<transformers>_. GloSIS implementation re-used the default configuration provided with ShapeChange for testing purposes.
+The primary mechanism for providing arguments to ShapeChange is the configuration file. Through this, one can specify how elements from the source model are transformed into the target one. A configuration file itself is an XML (Extensible Markup Language) file, where the root element _<ShapeChangeConfiguration>_ wraps five core elements: <input>, <targets>, <log>, <dialog>, and <transformers>. GloSIS implementation re-used the default configuration provided with ShapeChange for testing purposes.
 The vanilla configuration file had to be adjusted for GloSIS transformation needs. Namely, each package had its corresponding configuration file through the _<input>_ node. Besides a few operational changes made for convenience, the imperative changes had to be made to the _<targets>_ node. ShapeChange’s documentation brings a boilerplate code for the UML to RDF/OWL transformation. With that said, to customize the conversion desirably, several changes were needed to the referenced snippet:
 
 * Removing inputs="TRF" from <TargetOwl> node, as no transformer was used.
