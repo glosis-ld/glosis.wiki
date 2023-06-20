@@ -17,3 +17,16 @@ The vanilla configuration file had to be adjusted for GloSIS transformation need
 4. DQ_PositionalAccuracy xx ssn:Property
 5. CI_ResponsibleParty xx foaf:Agent
 6. TM_Instant xx xsd:dateTime
+* Introducing three new rules under the `EncodingRule` node:
+1. **rule-owl-prop-voidable-as-minCardinality** , which encodes lower bound of multiplicity with 0 for voidable properties;
+2. **rule-owl-prop-multiplicityAsUnqualifiedCardinalityRestriction**, which makes the multiplicity of a UML property encoded with unqualified cardinality restriction;
+3. **rule-owl-prop-globalScopeByUniquePropertyName**, which makes ShapeChange determine if the name of a UML property from the application
+schema is going to be unique within the ontology into which its OWL property representation has to be placed. If it is unique, the property converts to a globally scoped one.
+
+# Transformation
+
+Once the configuration was completed, the transformation was carried out by invoking the ShapeChange processor in the command line with the customized config file as an input.
+
+`java -jar ShapeChange-2.9.1.jar
+-Dfile.encoding=UTF-8 -c
+myInfo/GloSIS-config.xml`
