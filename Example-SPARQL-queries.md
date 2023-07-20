@@ -124,6 +124,6 @@ WHERE {
         sosa:hasResult ?lu_res .
     ?lu_res rdf:type|skos:broader* ?lu_code .
     ?lu_code skos:prefLabel ?label .
-    ?label bif:contains "AGRICULTURE".
+    ?label bif:contains "PRIMARY".
 }
 ```
