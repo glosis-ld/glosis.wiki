@@ -95,3 +95,35 @@ WHERE {
     FILTER (geof:sfIntersects(?geom, ?g_nuts))
 }
 ```
+
+## Query 3
+
+This query exemplifies the benefits of code lists and semantic inferencing. The query retrieves the total number of survey points (from LUCAS) over land use with specific type/supertype (e.g., PRIMARY SECTOR) that have nitrogen total higher than certain threshold (e.g, 2). The query leverages the taxonomic relationships in the code list for land use (used in LUCAS) to retrieve observations with land use type in any level under the one specified by the user.
+
+Using the LUCAS dataset in FOODIE triplestore, we can try this query [here](https://www.foodie-cloud.org/sparql?default-graph-uri=&query=PREFIX+sosa%3A+%3Chttp%3A%2F%2Fwww.w3.org%2Fns%2Fsosa%2F%3E%0D%0APREFIX+qudt%3A+%3Chttp%3A%2F%2Fqudt.org%2Fschema%2Fqudt%2F%3E%0D%0APREFIX+glosis_lh%3A+%3Chttp%3A%2F%2Fw3id.org%2Fglosis%2Fmodel%2Flayerhorizon%2F%3E%0D%0APREFIX+geo%3A+%3Chttp%3A%2F%2Fwww.opengis.net%2Font%2Fgeosparql%23%3E%0D%0APREFIX+geof%3A+%3Chttp%3A%2F%2Fwww.opengis.net%2Fdef%2Ffunction%2Fgeosparql%2F%3E%0D%0APREFIX+iso%3A+%3Chttp%3A%2F%2Fw3id.org%2Fglosis%2Fmodel%2Fiso28258%2F2013%2F%3E%0D%0APREFIX+skos%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2004%2F02%2Fskos%2Fcore%23%3E%0D%0A%0D%0ASELECT+%28COUNT%28DISTINCT+%3Fsite%29+as+%3Ftotal_survey_points%29+%28REPLACE%28STR%28glosis_lh%3ANitrogenTotal%29%2C+%22%5E.*%23%28%5B%5E%23%5D*%29%24%22%2C+%22%241%22%29+as+%3Fproperty%29+%0D%0AWHERE+%7B%0D%0A++++%3Fobs+a+glosis_lh%3ANitrogenTotal%3B%0D%0A+++++++++sosa%3AhasResult+%3Fres+%3B%0D%0A+++++++++sosa%3AhasFeatureOfInterest+%3Flay+.%0D%0A++++%3Fres+qudt%3AnumericValue+%3Fvalue+.%0D%0A++++FILTER+%28%3Fvalue+%3E+2%29%0D%0A++++%3Fsite+iso%3ASite.typicalProfile%2Fiso%3AProfile.element+%3Flay+.%0D%0A++++%3Flu+sosa%3AhasFeatureOfInterest+%3Fsite+%3B%0D%0A++++++++sosa%3AobservedProperty+%3Chttp%3A%2F%2Fw3id.org%2Fglosis%2Fmodel%2Fsiteplot%2FlandUseClassProperty%3E+%3B%0D%0A++++++++sosa%3AhasResult+%3Flu_res+.%0D%0A++++%3Flu_res+rdf%3Atype%7Cskos%3Abroader*+%3Flu_code+.%0D%0A++++%3Flu_code+skos%3AprefLabel+%3Flabel+.%0D%0A++++%3Flabel+bif%3Acontains+%22PRIMARY%22.%0D%0A%7D&should-sponge=&format=text%2Fhtml&timeout=0&debug=on&run=+Run+Query+)
+
+```
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX glosis_lh: <http://w3id.org/glosis/model/layerhorizon/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
+PREFIX iso: <http://w3id.org/glosis/model/iso28258/2013/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT (COUNT(DISTINCT ?site) as ?total_survey_points) (REPLACE(STR(glosis_lh:NitrogenTotal), "^.*#([^#]*)$", "$1") as ?property) 
+WHERE {
+    ?obs a glosis_lh:NitrogenTotal;
+         sosa:hasResult ?res ;
+         sosa:hasFeatureOfInterest ?lay .
+    ?res qudt:numericValue ?value .
+    FILTER (?value > 2)
+    ?site iso:Site.typicalProfile/iso:Profile.element ?lay .
+    ?lu sosa:hasFeatureOfInterest ?site ;
+        sosa:observedProperty <http://w3id.org/glosis/model/siteplot/landUseClassProperty> ;
+        sosa:hasResult ?lu_res .
+    ?lu_res rdf:type|skos:broader* ?lu_code .
+    ?lu_code skos:prefLabel ?label .
+    ?label bif:contains "AGRICULTURE".
+}
+```
