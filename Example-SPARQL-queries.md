@@ -127,3 +127,50 @@ WHERE {
     ?label bif:contains "PRIMARY".
 }
 ```
+
+## Query 4
+
+This query exemplifies even further the benefits of linked data, and particularly how the GloSIS ontology provides the basis to enable an integrated access to multiple soil data sources available in different triplestores. The federated query retrieves NitrogenTotal observations, which have value over the specified threshold, from two different endpoints (FOODIE and ISRIC), and return them in an integrated result set. 
+
+Using the LUCAS dataset in FOODIE triplestore and the WOSIS dataset in ISRIC triplestore, we can try this query [here](https://www.foodie-cloud.org/sparql?default-graph-uri=&query=PREFIX+sosa%3A+%3Chttp%3A%2F%2Fwww.w3.org%2Fns%2Fsosa%2F%3E%0D%0APREFIX+qudt%3A+%3Chttp%3A%2F%2Fqudt.org%2Fschema%2Fqudt%2F%3E%0D%0APREFIX+glosis_lh%3A+%3Chttp%3A%2F%2Fw3id.org%2Fglosis%2Fmodel%2Flayerhorizon%2F%3E%0D%0APREFIX+geo%3A+%3Chttp%3A%2F%2Fwww.opengis.net%2Font%2Fgeosparql%23%3E%0D%0APREFIX+geof%3A+%3Chttp%3A%2F%2Fwww.opengis.net%2Fdef%2Ffunction%2Fgeosparql%2F%3E%0D%0APREFIX+iso%3A+%3Chttp%3A%2F%2Fw3id.org%2Fglosis%2Fmodel%2Fiso28258%2F2013%2F%3E%0D%0APREFIX+skos%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2004%2F02%2Fskos%2Fcore%23%3E%0D%0APREFIX+xsd%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%0D%0A%0D%0ASELECT+%3Fobs+%3Fvalue+%28REPLACE%28STR%28glosis_lh%3ANitrogenTotal%29%2C+%22%5E.*%23%28%5B%5E%23%5D*%29%24%22%2C+%22%241%22%29+as+%3Fproperty%29%0D%0AWHERE+%0D%0A%7B%0D%0A++%7B%0D%0A++++SELECT+distinct+%3Fobs+%3Fvalue%0D%0A++++WHERE+%0D%0A++++%7B%0D%0A+++++++%3Fobs+a+glosis_lh%3ANitrogenTotal%3B%0D%0A+++++++++sosa%3AhasResult+%3Fres+%3B%0D%0A+++++++++sosa%3AhasFeatureOfInterest+%3Flay+.%0D%0A+++++++%3Fres+qudt%3AnumericValue+%3Fvalue+.%0D%0A+++++++FILTER+%28%3Fvalue+%3E+2%29+.%0D%0A++++%7D%0D%0A++%7D%0D%0A++UNION%0D%0A++%7B%0D%0A++++SELECT+%3Fobs+%3Fvalue+%0D%0A++++WHERE%0D%0A++++%7B%0D%0A+++++++SERVICE+%3Chttps%3A%2F%2Fvirtuoso.isric.org%2Fsparql%2F%3E+%7B+%0D%0A+++++++++%3Fobs+a+glosis_lh%3ANitrogenTotal%3B%0D%0A++++++++++++sosa%3AhasResult+%3Fres+%3B%0D%0A++++++++++++sosa%3AhasFeatureOfInterest+%3Flay+.%0D%0A+++++++++%3Fres+qudt%3AnumericValue+%3Fvalue+.%0D%0A+++++++++FILTER+%28%3Fvalue+%3E+2%29+.%0D%0A+++++++%7D%0D%0A++++%7D%0D%0A++%7D+%0D%0A%7D+ORDER+BY+DESC+%28%3Fobs%29&should-sponge=&format=text%2Fhtml&timeout=0&debug=on&run=+Run+Query+)
+
+```
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX glosis_lh: <http://w3id.org/glosis/model/layerhorizon/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
+PREFIX iso: <http://w3id.org/glosis/model/iso28258/2013/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?obs ?value (REPLACE(STR(glosis_lh:NitrogenTotal), "^.*#([^#]*)$", "$1") as ?property)
+WHERE 
+{
+  {
+    SELECT distinct ?obs ?value
+    WHERE 
+    {
+       ?obs a glosis_lh:NitrogenTotal;
+         sosa:hasResult ?res ;
+         sosa:hasFeatureOfInterest ?lay .
+       ?res qudt:numericValue ?value .
+       FILTER (?value > 2) .
+    }
+  }
+  UNION
+  {
+    SELECT ?obs ?value 
+    WHERE
+    {
+       SERVICE <https://virtuoso.isric.org/sparql/> { 
+         ?obs a glosis_lh:NitrogenTotal;
+            sosa:hasResult ?res ;
+            sosa:hasFeatureOfInterest ?lay .
+         ?res qudt:numericValue ?value .
+         FILTER (?value > 2) .
+       }
+    }
+  } 
+} ORDER BY DESC (?obs)
+```
