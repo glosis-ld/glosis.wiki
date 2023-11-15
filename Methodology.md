@@ -33,7 +33,7 @@ The NeOn methodology was adopted and used as reference for building the GloSIS o
 ### Patterns reused
 Two main patterns were reused: i) the Sensor, Observation, Sample, and Actuator (SOSA) that is a revised and expanded version of the Stimulus
 Sensor Observation (SSO) ODP 5; ii) the OWL and SKOS pattern to model different parts of the same conceptualisation side by side (Formal / Semi-Formal Hybrids -- Part OWL, Part SKOS), as described in https://www.w3.org/2006/07/SWD/SKOS/skos-and-owl/master.html. In particular, this pattern was used for the codelist definitions which is also in alignment with the ISO/IS 19150-2 (Rules for developing ontologies in the Web Ontology Language), and with the common practice of different standards, e.g., https://www.w3.org/TR/vocab-data-cube/#schemes-hierarchy.
-
+In detail, we model the codelist is modelled through the definition of a SKOS ConceptScheme and an OWL Class that associated between each other via the rdfs:seeAlso property. The OWL class is defined as as subclass of SKOS Concept establishing the connection with SKOS (in the same way as the standard W3C data cube ontology). Then the values of the codelist are modelled as individuals of type SKOS Concept and the OWL class of the codelist, and they are connected to the SKOS ConceptScheme via skos:inScheme (as it should). Finally, to be more precise, the OWL class includes the axiom to say that the possible individuals of this class are only those that are defined (via owl:oneOf). Except from the owl:oneOf axiom, this is the same modelling approach used in the definition of the Standard W3C Data Cube ontology. 
 
 
 ## Iterative-Incremental Model 
