@@ -30,6 +30,12 @@ The NeOn methodology was adopted and used as reference for building the GloSIS o
 * Scenario 7: Reusing ontology design patterns - ontology developers access ODPs (Ontology Design Patterns) repositories to reduce modeling difficulties, to speed up the modeling process, or to check the adequacy of modeling decisions.
 \end{itemize}
 
+### Patterns reused
+Two main patterns were reused: i) the Sensor, Observation, Sample, and Actuator (SOSA) that is a revised and expanded version of the Stimulus
+Sensor Observation (SSO) ODP 5; ii) the OWL and SKOS pattern to model different parts of the same conceptualisation side by side (Formal / Semi-Formal Hybrids -- Part OWL, Part SKOS), as described in https://www.w3.org/2006/07/SWD/SKOS/skos-and-owl/master.html. In particular, this pattern was used for the codelist definitions which is also in alignment with the ISO/IS 19150-2 (Rules for developing ontologies in the Web Ontology Language), and with the common practice of different standards, e.g., https://www.w3.org/TR/vocab-data-cube/#schemes-hierarchy.
+
+
+
 ## Iterative-Incremental Model 
 
 The iterative-incremental model is based on the continuous improvement and extension of the ontology
